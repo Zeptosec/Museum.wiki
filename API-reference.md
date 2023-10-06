@@ -1,7 +1,7 @@
 #### Creating new/overwriting existing stubs & proxy configs
 
 <details>
- <summary>POST/ (overwrites all in-memory stub and/or proxy-config)</summary>
+ POST/(overwrites all in-memory stub and/or proxy-config)
 
 ##### Parameters
 
