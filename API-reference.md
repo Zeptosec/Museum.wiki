@@ -2,6 +2,7 @@
 <details>
  <summary><code>GET</code> <code><b>/</b></code> <code>Get a list of museums</code></summary>
 
+### GET museums
 #### Parameters
 
 | name      |  type     | data type               | description                                                           |
@@ -80,6 +81,8 @@ curl --location 'http://localhost:4000/api/v1/museums?page=2&pageSize=5'
  <summary><code>POST</code> <code><b>/</b></code> <code>Create a new museum (ADMIN)</code></summary>
 <br />
 <b>USER MUST BE AN ADMIN</b>
+
+### POST create a new museum
 
 #### JSON body parameters
 
