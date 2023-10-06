@@ -1,26 +1,163 @@
-#### Creating new/overwriting existing stubs & proxy configs
- POST/(overwrites all in-memory stub and/or proxy-config)
+## Museum
+<details>
+ <summary><code>GET</code> <code><b>/</b></code> <code>Get a list of museums</code></summary>
 
-##### Parameters
+#### Parameters
 
-> | name      |  type     | data type               | description                                                           |
-> |-----------|-----------|-------------------------|-----------------------------------------------------------------------|
-> | None      |  required | object (JSON or YAML)   | N/A  |
-
+| name      |  type     | data type               | description                                                           |
+|-----------|-----------|-------------------------|-----------------------------------------------------------------------|
+| page      |  optional | number | Page number (page ∈ &#8469;) |
+| pageSize  |  optional | number | Description of the museum (pageSize ∈ &#8469; &#8745; [5,30]) |
 
 ##### Responses
+<table>
+   <tr>
+      <td>HTTP Code</td> <td>Content-Type</td><td>Response</td>
+   </tr>
+   <tr>
+      <td>201</td>
+<td>application/json</td>
+      <td>
 
-> | http code     | content-type                      | response                                                            |
-> |---------------|-----------------------------------|---------------------------------------------------------------------|
-> | `201`         | `text/plain;charset=UTF-8`        | `Configuration created successfully`                                |
-> | `400`         | `application/json`                | `{"code":"400","message":"Bad Request"}`                            |
-> | `405`         | `text/html;charset=utf-8`         | None                                                                |
+```json
+{
+    "museum": {
+        "id": 20,
+        "name": "MusMus4",
+        "description": "Museum description very large building lots and lots of items and categories",
+        "imageUrl": null
+    }
+}
+```
+
+</td>
+</tr>
+<tr>
+<td>401</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        "Invalid access token"
+    ]
+}
+```
+
+</td>
+</tr>
+
+<tr>
+<td>422</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        {
+            "field": "name",
+            "message": "Required"
+        }
+    ]
+}
+```
+
+</td>
+</tr>
+</table>
 
 ##### Example cURL
 
-> ```javascript
->  curl -X POST -H "Content-Type: application/json" --data @post.json http://localhost:8889/
-> ```
+```sh
+curl --location 'http://localhost:4000/api/v1/museums?page=2&pageSize=5'
+```
+
+</details>
+
+<details>
+ <summary><code>POST</code> <code><b>/</b></code> <code>Create a new museum (ADMIN)</code></summary>
+<br />
+<b>USER MUST BE AN ADMIN</b>
+
+#### JSON body parameters
+
+| name      |  type     | data type               | description                                                           |
+|-----------|-----------|-------------------------|-----------------------------------------------------------------------|
+| name        |  required | string   | Title of the museum |
+| description |  required | string   | Description of the museum |
+
+##### Responses
+<table>
+   <tr>
+      <td>HTTP Code</td> <td>Content-Type</td><td>Response</td>
+   </tr>
+   <tr>
+      <td>201</td>
+<td>application/json</td>
+      <td>
+
+```json
+{
+    "museum": {
+        "id": 20,
+        "name": "MusMus4",
+        "description": "Museum description very large building lots and lots of items and categories",
+        "imageUrl": null
+    }
+}
+```
+
+</td>
+</tr>
+<tr>
+<td>401</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        "Invalid access token"
+    ]
+}
+```
+
+</td>
+</tr>
+
+<tr>
+<td>422</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        {
+            "field": "name",
+            "message": "Required"
+        }
+    ]
+}
+```
+
+</td>
+</tr>
+</table>
+
+##### Example cURL
+
+```sh
+ curl --location 'http://localhost:4000/api/v1/museums' \
+--header 'Content-Type: application/json' \
+--header 'Authorization: Bearer eyJhbGciOiJIbzI1NiJ9.ey...gS_kLNb1Cdaujo' \
+--data '{
+    "name": "MusMus4",
+    "description": "Museum description very large building lots and lots of items and categories"
+}'
+```
 
 </details>
 
@@ -44,7 +181,13 @@
 ##### Example cURL
 
 > ```javascript
->  curl -X GET -H "Content-Type: application/json" http://localhost:8889/
+>  curl --location 'http://localhost:4000/api/v1/museums' \
+--header 'Content-Type: application/json' \
+--header 'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwicm9sZSI6IkFETUlOIiwiaWF0IjoxNjk1ODE5MjAyLCJpc3MiOiJzZXJ2ZXIiLCJhdWQiOiJ1c2VyIiwiZXhwIjoxNjk1ODI2NDAyNzUxfQ.OfXFX_XvHEBsKrXY3VW3OixmV4vIZgS_kLNu6CSaujo' \
+--data '{
+    
+    "description": "Museum description very large building lots and lots of items and categories"
+}'
 > ```
 
 </details>
