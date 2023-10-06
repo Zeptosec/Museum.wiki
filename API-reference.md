@@ -1,14 +1,188 @@
+# Museum app API reference
+Here you can reference how to use a specific API route from museum app.
 ## Museum
 <details>
  <summary><code>GET</code> <code><b>/museums</b></code> <code>Get a list of museums</code></summary>
 
 ### GET museums
+Returns a list of museums and if there is a next page.
 #### Query parameters
 
 | name      |  type     | data type               | description                                                           |
 |-----------|-----------|-------------------------|-----------------------------------------------------------------------|
 | page      |  optional | number | Page number (page ∈ &#8469;) |
-| pageSize  |  optional | number | Description of the museum (pageSize ∈ &#8469; &#8745; [5,30]) |
+| pageSize  |  optional | number | Amount of museums per page (pageSize ∈ &#8469; &#8745; [5,30]) |
+
+#### Responses
+<table>
+   <tr>
+      <td>HTTP Code</td> <td>Content-Type</td><td>Response</td>
+   </tr>
+   <tr>
+      <td>200</td>
+<td>application/json</td>
+      <td>
+
+```json
+{
+    "museums": [
+        {
+            "id": 8,
+            "name": "Uffizi Gallery",
+            "description": "Uffizi Gallery",
+            "imageUrl": null
+        },
+        {
+            "id": 9,
+            "name": "The Metropolitan Museum of Art",
+            "description": "The Metropolitan Museum of Art",
+            "imageUrl": null
+        },
+        {
+            "id": 14,
+            "name": "ggasg",
+            "description": "gasgs",
+            "imageUrl": null
+        },
+        {
+            "id": 15,
+            "name": "ggasg",
+            "description": "gasgs",
+            "imageUrl": null
+        },
+        {
+            "id": 16,
+            "name": "ggasg",
+            "description": "gasgs",
+            "imageUrl": null
+        }
+    ],
+    "hasNext": true
+}
+```
+
+</td>
+</tr>
+
+<tr>
+<td>422</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        {
+            "field": "page",
+            "message": "Expected number, received nan"
+        }
+    ]
+}
+```
+
+</td>
+</tr>
+</table>
+
+#### Example cURL
+
+```sh
+curl --location 'http://localhost:4000/api/v1/museums?page=2&pageSize=5'
+```
+
+</details>
+
+<details>
+ <summary><code>GET</code> <code><b>/museums/:museumId</b></code> <code>Get a single museum</code></summary>
+
+### GET a museum
+
+#### Parameters
+
+| name      |  type     | data type               | description                                                           |
+|-----------|-----------|-------------------------|-----------------------------------------------------------------------|
+| museumId  |  required | number                  | The id of the museum |
+
+#### Responses
+<table>
+   <tr>
+      <td>HTTP Code</td> <td>Content-Type</td><td>Response</td>
+   </tr>
+   <tr>
+      <td>200</td>
+<td>application/json</td>
+      <td>
+
+```json
+{
+    "museum": {
+        "id": 7,
+        "name": "Rijksmuseum",
+        "description": "Rijksmuseum",
+        "imageUrl": null
+    }
+}
+```
+
+</td>
+</tr>
+<tr>
+<td>404</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        "Museum not found"
+    ]
+}
+```
+
+</td>
+</tr>
+
+<tr>
+<td>422</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        {
+            "field": "museumId",
+            "message": "Expected number, received nan"
+        }
+    ]
+}
+```
+
+</td>
+</tr>
+</table>
+
+#### Example cURL
+
+```sh
+curl --location 'http://localhost:4000/api/v1/museums/1'
+```
+
+</details>
+
+<details>
+ <summary><code>POST</code> <code><b>/museums</b></code> <code>Create a new museum (ADMIN)</code></summary>
+<br />
+<b>USER MUST BE AN ADMIN</b>
+
+### POST create a new museum
+
+#### JSON body parameters
+
+| name      |  type     | data type               | description                                                           |
+|-----------|-----------|-------------------------|-----------------------------------------------------------------------|
+| name        |  required | string   | Title of the museum |
+| description |  required | string   | Description of the museum |
 
 #### Responses
 <table>
@@ -72,7 +246,316 @@
 #### Example cURL
 
 ```sh
-curl --location 'http://localhost:4000/api/v1/museums?page=2&pageSize=5'
+ curl --location 'http://localhost:4000/api/v1/museums' \
+--header 'Content-Type: application/json' \
+--header 'Authorization: Bearer eyJhbGciOiJIbzI1NiJ9.ey...gS_kLNb1Cdaujo' \
+--data '{
+    "name": "MusMus4",
+    "description": "Museum description very large building lots and lots of items and categories"
+}'
+```
+
+</details>
+
+<details>
+ <summary><code>PUT</code> <code><b>/museums/:museumId</b></code> <code>Update museum data (ADMIN)</code></summary>
+<br />
+<b>USER MUST BE AN ADMIN</b>
+
+### PUT create a new museum
+
+Updates museum values in database and returns an object with the updated values.
+
+#### Parameters
+
+| name      |  type     | data type               | description                                                           |
+|-----------|-----------|-------------------------|-----------------------------------------------------------------------|
+| museumId  |  required | number                  | The id of the museum |
+
+#### JSON body parameters
+
+| name      |  type     | data type               | description                                                           |
+|-----------|-----------|-------------------------|-----------------------------------------------------------------------|
+| name        |  required | string   | Title of the museum |
+| description |  required | string   | Description of the museum |
+
+#### Responses
+<table>
+   <tr>
+      <td>HTTP Code</td> <td>Content-Type</td><td>Response</td>
+   </tr>
+   <tr>
+      <td>200</td>
+<td>application/json</td>
+      <td>
+
+```json
+{
+    "museum": {
+        "id": 6,
+        "name": "Museum22",
+        "description": "Some changed lorem ipsum whatever it means in latin and thats it",
+        "imageUrl": null
+    }
+}
+```
+
+</td>
+</tr>
+<tr>
+<td>401</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        "Invalid access token"
+    ]
+}
+```
+
+</td>
+</tr>
+
+<tr>
+<td>404</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        "Museum not found!"
+    ]
+}
+```
+
+</td>
+</tr>
+
+<tr>
+<td>422</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        {
+            "field": "name",
+            "message": "Expected string, received null"
+        }
+    ]
+}
+```
+
+</td>
+</tr>
+</table>
+
+#### Example cURL
+
+```sh
+curl --location --request PUT 'http://localhost:4000/api/v1/museums/64' \
+--header 'Content-Type: application/json' \
+--header 'Authorization: Bearer eyJhbGciOiJIbzI1NiJ9.ey...gS_kLNb1Cdaujo' \
+--data '{
+    "name": "Museum22",
+    "description": "Some changed lorem ipsum whatever it means in latin and thats it"
+}'
+```
+
+</details>
+
+<details>
+ <summary><code>DELETE</code> <code><b>/museums/:museumId</b></code> <code>Delete a museum (ADMIN)</code></summary>
+<br />
+<b>USER MUST BE AN ADMIN</b>
+
+### DELETE a museum
+
+Deletes a museum and all categories and items within those categories.
+
+#### Parameters
+
+| name      |  type     | data type               | description                                                           |
+|-----------|-----------|-------------------------|-----------------------------------------------------------------------|
+| museumId  |  required | number                  | The id of the museum |
+
+#### Responses
+<table>
+   <tr>
+      <td>HTTP Code</td> <td>Content-Type</td><td>Response</td>
+   </tr>
+   <tr>
+      <td>204</td>
+<td></td>
+      <td>
+
+
+</td>
+</tr>
+<tr>
+<td>401</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        "Invalid access token"
+    ]
+}
+```
+
+</td>
+</tr>
+
+<tr>
+<td>404</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        "Museum not found!"
+    ]
+}
+```
+
+</td>
+</tr>
+
+<tr>
+<td>422</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        {
+            "field": "museumId",
+            "message": "Expected number, received nan"
+        }
+    ]
+}
+```
+
+</td>
+</tr>
+</table>
+
+#### Example cURL
+
+```sh
+curl --location --request DELETE 'http://localhost:4000/api/v1/museums/18' \
+--header 'Authorization: Bearer eyJhbGciOiJIbzI1NiJ9.ey...gS_kLNb1Cdaujo'
+```
+
+</details>
+
+------------------------------------------------------------------------------------------
+
+## Categories
+<details>
+ <summary><code>GET</code> <code><b>/museums/:museumId/categories</b></code> <code>Get a list of museum categories</code></summary>
+
+### GET museum categories
+#### Query parameters
+
+| name      |  type     | data type               | description                                                           |
+|-----------|-----------|-------------------------|-----------------------------------------------------------------------|
+| page      |  optional | number | Page number (page ∈ &#8469;) |
+| pageSize  |  optional | number | Amount of categories per page (pageSize ∈ &#8469; &#8745; [5,30]) |
+
+#### Responses
+<table>
+   <tr>
+      <td>HTTP Code</td> <td>Content-Type</td><td>Response</td>
+   </tr>
+   <tr>
+      <td>200</td>
+<td>application/json</td>
+      <td>
+
+```json
+{
+    "categories": [
+        {
+            "id": 15,
+            "createdAt": "2023-09-28T18:13:36.121Z",
+            "name": "fffg",
+            "description": "ffgsg",
+            "museumId": 1,
+            "imageUrl": null
+        },
+        {
+            "id": 16,
+            "createdAt": "2023-09-28T18:13:37.374Z",
+            "name": "fffg",
+            "description": "ffgsg",
+            "museumId": 1,
+            "imageUrl": null
+        },
+        {
+            "id": 17,
+            "createdAt": "2023-09-28T18:13:38.465Z",
+            "name": "fffg",
+            "description": "ffgsg",
+            "museumId": 1,
+            "imageUrl": null
+        },
+        {
+            "id": 18,
+            "createdAt": "2023-09-28T18:13:39.564Z",
+            "name": "fffg",
+            "description": "ffgsg",
+            "museumId": 1,
+            "imageUrl": null
+        },
+        {
+            "id": 20,
+            "createdAt": "2023-09-28T18:13:41.692Z",
+            "name": "fffg",
+            "description": "ffgsg",
+            "museumId": 1,
+            "imageUrl": null
+        }
+    ],
+    "hasNext": true
+}
+```
+
+</td>
+</tr>
+
+<tr>
+<td>422</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        {
+            "field": "page",
+            "message": "Expected number, received nan"
+        }
+    ]
+}
+```
+
+</td>
+</tr>
+</table>
+
+#### Example cURL
+
+```sh
+curl --location 'http://localhost:4000/api/v1/museums/1/categories?page=a&pageSize=5'
 ```
 
 </details>
