@@ -3,14 +3,14 @@
  <summary><code>GET</code> <code><b>/</b></code> <code>Get a list of museums</code></summary>
 
 ### GET museums
-#### Parameters
+#### Query parameters
 
 | name      |  type     | data type               | description                                                           |
 |-----------|-----------|-------------------------|-----------------------------------------------------------------------|
 | page      |  optional | number | Page number (page ∈ &#8469;) |
 | pageSize  |  optional | number | Description of the museum (pageSize ∈ &#8469; &#8745; [5,30]) |
 
-##### Responses
+#### Responses
 <table>
    <tr>
       <td>HTTP Code</td> <td>Content-Type</td><td>Response</td>
@@ -69,10 +69,88 @@
 </tr>
 </table>
 
-##### Example cURL
+#### Example cURL
 
 ```sh
 curl --location 'http://localhost:4000/api/v1/museums?page=2&pageSize=5'
+```
+
+</details>
+
+<details>
+ <summary><code>GET</code> <code><b>/:museumId</b></code> <code>Get a single museum</code></summary>
+
+### GET a museum
+
+#### Parameters
+
+| name      |  type     | data type               | description                                                           |
+|-----------|-----------|-------------------------|-----------------------------------------------------------------------|
+| museumId  |  required | number                  | The id of the museum |
+
+#### Responses
+<table>
+   <tr>
+      <td>HTTP Code</td> <td>Content-Type</td><td>Response</td>
+   </tr>
+   <tr>
+      <td>200</td>
+<td>application/json</td>
+      <td>
+
+```json
+{
+    "museum": {
+        "id": 7,
+        "name": "Rijksmuseum",
+        "description": "Rijksmuseum",
+        "imageUrl": null
+    }
+}
+```
+
+</td>
+</tr>
+<tr>
+<td>404</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        "Museum not found"
+    ]
+}
+```
+
+</td>
+</tr>
+
+<tr>
+<td>422</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        {
+            "field": "museumId",
+            "message": "Expected number, received nan"
+        }
+    ]
+}
+```
+
+</td>
+</tr>
+</table>
+
+#### Example cURL
+
+```sh
+curl --location 'http://localhost:4000/api/v1/museums/1'
 ```
 
 </details>
@@ -91,7 +169,7 @@ curl --location 'http://localhost:4000/api/v1/museums?page=2&pageSize=5'
 | name        |  required | string   | Title of the museum |
 | description |  required | string   | Description of the museum |
 
-##### Responses
+#### Responses
 <table>
    <tr>
       <td>HTTP Code</td> <td>Content-Type</td><td>Response</td>
@@ -150,7 +228,7 @@ curl --location 'http://localhost:4000/api/v1/museums?page=2&pageSize=5'
 </tr>
 </table>
 
-##### Example cURL
+#### Example cURL
 
 ```sh
  curl --location 'http://localhost:4000/api/v1/museums' \
