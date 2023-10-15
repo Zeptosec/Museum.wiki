@@ -762,7 +762,494 @@ curl --location --request POST 'http://localhost:4000/api/v1/museums/1/categorie
 </details>
 
 <details>
- <summary><code>PUT</code> <code><b>/museums/:museumId/categories/:categoryId</b></code> <code>Update museum data (ADMIN)</code></summary>
+ <summary><code>PUT</code> <code><b>/museums/:museumId/categories/:categoryId</b></code> <code>Update category data (ADMIN)</code></summary>
+<br />
+<b>USER MUST BE AN ADMIN</b>
+
+### PUT create a new museum
+
+Updates museum values in database and returns an object with the updated values.
+
+#### Headers
+
+| name      | type      | data type               | description                                                           |
+|-----------|-----------|-------------------------|-----------------------------------------------------------------------|
+| Authorization | required | string | Token must be a <b>bearer</b> token |
+
+#### Parameters
+
+| name      |  type     | data type               | description                                                           |
+|-----------|-----------|-------------------------|-----------------------------------------------------------------------|
+| museumId  |  required | number                  | The id of the museum |
+| categoryId |  required | number                  | The id of the category |
+
+#### JSON body parameters
+
+| name      |  type     | data type               | description                                                           |
+|-----------|-----------|-------------------------|-----------------------------------------------------------------------|
+| name        |  required | string   | Title of the museum |
+| description |  required | string   | Description of the museum |
+
+#### Responses
+<table>
+   <tr>
+      <td>HTTP Code</td> <td>Content-Type</td><td>Response</td>
+   </tr>
+   <tr>
+      <td>200</td>
+<td>application/json</td>
+      <td>
+
+```json
+{
+    "category": {
+        "id": 32,
+        "createdAt": "2023-10-15T19:31:08.794Z",
+        "name": "Sculptures2",
+        "description": "Sculptures from 91th century.",
+        "museumId": 2,
+        "imageUrl": null
+    }
+}
+```
+
+</td>
+</tr>
+<tr>
+<td>401</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        "Invalid access token"
+    ]
+}
+```
+
+</td>
+</tr>
+
+<tr>
+<td>404</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        "Category not found!"
+    ]
+}
+```
+
+</td>
+</tr>
+
+<tr>
+<td>422</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        {
+            "field": "name",
+            "message": "Expected string, received null"
+        }
+    ]
+}
+```
+
+</td>
+</tr>
+</table>
+
+#### Example cURL
+
+```sh
+curl --location --request PUT 'http://localhost:4000/api/v1/museums/1/categories/32' \
+--header 'Authorization: Bearer eyJhbGciOi...ntlpL3WRzd4' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "description": "Sculptures from 91th century.",
+    "name": "Sculptures2",
+    "museumId": 2
+}'
+```
+
+</details>
+
+<details>
+ <summary><code>DELETE</code> <code><b>/museums/:museumId/categories/:categoryId</b></code> <code>Delete a category(ADMIN)</code></summary>
+<br />
+<b>USER MUST BE AN ADMIN</b>
+
+### DELETE a museum
+
+Deletes a museum and all categories and items within those categories.
+
+#### Headers
+
+| name      | type      | data type               | description                                                           |
+|-----------|-----------|-------------------------|-----------------------------------------------------------------------|
+| Authorization | required | string | Token must be a <b>bearer</b> token |
+
+#### Parameters
+
+| name      |  type     | data type               | description                                                           |
+|-----------|-----------|-------------------------|-----------------------------------------------------------------------|
+| museumId  |  required | number                  | The id of the museum |
+| categoryId |  required | number                  | The id of the category |
+
+#### Responses
+<table>
+   <tr>
+      <td>HTTP Code</td> <td>Content-Type</td><td>Response</td>
+   </tr>
+   <tr>
+      <td>204</td>
+<td></td>
+      <td>
+
+
+</td>
+</tr>
+<tr>
+<td>401</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        "Invalid access token"
+    ]
+}
+```
+
+</td>
+</tr>
+
+<tr>
+<td>404</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        "Category not found!"
+    ]
+}
+```
+
+</td>
+</tr>
+
+<tr>
+<td>422</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        {
+            "field": "categoryId",
+            "message": "Expected number, received nan"
+        }
+    ]
+}
+```
+
+</td>
+</tr>
+</table>
+
+#### Example cURL
+
+```sh
+curl --location --request DELETE 'http://localhost:4000/api/v1/museums/2/categories/32' \
+--header 'Authorization: Bearer eyJhbGciOiJ...jntlpL3WRzd4'
+```
+
+</details>
+
+------------------------------------------------------------------------------------------
+
+## Items
+<details>
+ <summary><code>GET</code> <code><b>/museums/:museumId/categories/:categoryId/items</b></code> <code>Get a list of museum category items</code></summary>
+
+### GET museum category items
+#### Query parameters
+
+| name      |  type     | data type               | description                                                           |
+|-----------|-----------|-------------------------|-----------------------------------------------------------------------|
+| page      |  optional | number | Page number (page ∈ &#8469;) |
+| pageSize  |  optional | number | Amount of items per page (pageSize ∈ &#8469; &#8745; [5,30]) |
+
+#### Responses
+<table>
+   <tr>
+      <td>HTTP Code</td> <td>Content-Type</td><td>Response</td>
+   </tr>
+   <tr>
+      <td>200</td>
+<td>application/json</td>
+      <td>
+
+```json
+{
+    "items": [
+        {
+            "id": 35,
+            "title": "painting1",
+            "description": "This is an incredible painting",
+            "imageUrl": null,
+            "categoryId": 30
+        },
+        {
+            "id": 36,
+            "title": "painting2",
+            "description": "This is an incredible painting2",
+            "imageUrl": null,
+            "categoryId": 30
+        },
+        {
+            "id": 37,
+            "title": "painting3",
+            "description": "This is an incredible painting3",
+            "imageUrl": null,
+            "categoryId": 30
+        }
+    ],
+    "hasNext": false
+}
+```
+
+</td>
+</tr>
+
+<tr>
+<td>422</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        {
+            "field": "page",
+            "message": "Expected number, received nan"
+        }
+    ]
+}
+```
+
+</td>
+</tr>
+</table>
+
+#### Example cURL
+
+```sh
+curl --location --request GET 'http://localhost:4000/api/v1/museums/7/categories/30/items'
+```
+
+</details>
+
+<details>
+ <summary><code>GET</code> <code><b>/museums/:museumId/categories/:categoryId</b></code> <code>Get a single category</code></summary>
+
+### GET a category
+
+#### Parameters
+
+| name      |  type     | data type               | description                                                           |
+|-----------|-----------|-------------------------|-----------------------------------------------------------------------|
+| museumId  |  required | number                  | The id of the museum |
+| categoryId |  required | number                  | The id of the category |
+
+#### Responses
+<table>
+   <tr>
+      <td>HTTP Code</td> <td>Content-Type</td><td>Response</td>
+   </tr>
+   <tr>
+      <td>200</td>
+<td>application/json</td>
+      <td>
+
+```json
+{
+    "category": {
+        "id": 30,
+        "createdAt": "2023-10-15T19:15:15.003Z",
+        "name": "Paintings",
+        "description": "Until recently, the prevailing view assumed lorem ipsum was born as a nonsense text.",
+        "museumId": 7,
+        "imageUrl": null,
+        "museum": {
+            "name": "Rijksmuseum"
+        }
+    },
+    "canEdit": false
+}
+```
+
+</td>
+</tr>
+<tr>
+<td>404</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        "Category not found!"
+    ]
+}
+```
+
+</td>
+</tr>
+
+<tr>
+<td>422</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        {
+            "field": "categoryId",
+            "message": "Expected number, received nan"
+        }
+    ]
+}
+```
+
+</td>
+</tr>
+</table>
+
+#### Example cURL
+
+```sh
+curl --location --request GET 'http://localhost:4000/api/v1/museums/7/categories/30'
+```
+
+</details>
+
+<details>
+ <summary><code>POST</code> <code><b>/museums/:museumId/categories</b></code> <code>Create a new category(ADMIN)</code></summary>
+<br />
+<b>USER MUST BE AN ADMIN</b>
+
+### POST create a new category
+
+#### Headers
+
+| name      | type      | data type               | description                                                           |
+|-----------|-----------|-------------------------|-----------------------------------------------------------------------|
+| Authorization | required | string | Token must be a <b>bearer</b> token |
+
+#### Parameters
+
+| name      |  type     | data type               | description                                                           |
+|-----------|-----------|-------------------------|-----------------------------------------------------------------------|
+| museumId  |  required | number                  | The id of the museum |
+
+#### JSON body parameters
+
+| name      |  type     | data type               | description                                                           |
+|-----------|-----------|-------------------------|-----------------------------------------------------------------------|
+| name        |  required | string   | Title of the museum |
+| description |  required | string   | Description of the museum |
+
+#### Responses
+<table>
+   <tr>
+      <td>HTTP Code</td> <td>Content-Type</td><td>Response</td>
+   </tr>
+   <tr>
+      <td>201</td>
+<td>application/json</td>
+      <td>
+
+```json
+{
+    "category": {
+        "id": 31,
+        "createdAt": "2023-10-15T19:27:02.734Z",
+        "name": "Description about the sculptures category",
+        "description": "Sculptures",
+        "museumId": 1,
+        "imageUrl": null
+    }
+}
+```
+
+</td>
+</tr>
+<tr>
+<td>401</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        "Invalid access token"
+    ]
+}
+```
+
+</td>
+</tr>
+
+<tr>
+<td>422</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        {
+            "field": "name",
+            "message": "Expected string, received null"
+        }
+    ]
+}
+```
+
+</td>
+</tr>
+</table>
+
+#### Example cURL
+
+```sh
+curl --location --request POST 'http://localhost:4000/api/v1/museums/1/categories' \
+--header 'Authorization: Bearer eyJhbGciOiJIUzI...t9CJfajntlpL3WRzd4' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "description": "Sculptures",
+    "name": "Description about the sculptures category"
+}'
+```
+
+</details>
+
+<details>
+ <summary><code>PUT</code> <code><b>/museums/:museumId/categories/:categoryId</b></code> <code>Update category data (ADMIN)</code></summary>
 <br />
 <b>USER MUST BE AN ADMIN</b>
 
