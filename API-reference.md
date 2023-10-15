@@ -683,8 +683,8 @@ curl --location --request GET 'http://localhost:4000/api/v1/museums/7/categories
 
 | name      |  type     | data type               | description                                                           |
 |-----------|-----------|-------------------------|-----------------------------------------------------------------------|
-| name        |  required | string   | Title of the museum |
-| description |  required | string   | Description of the museum |
+| name        |  required | string   | Title of the category |
+| description |  required | string   | Description of the category |
 
 #### Responses
 <table>
@@ -787,8 +787,8 @@ Updates museum values in database and returns an object with the updated values.
 
 | name      |  type     | data type               | description                                                           |
 |-----------|-----------|-------------------------|-----------------------------------------------------------------------|
-| name        |  required | string   | Title of the museum |
-| description |  required | string   | Description of the museum |
+| name        |  required | string   | Title of the category |
+| description |  required | string   | Description of the category |
 
 #### Responses
 <table>
@@ -1063,9 +1063,9 @@ curl --location --request GET 'http://localhost:4000/api/v1/museums/7/categories
 </details>
 
 <details>
- <summary><code>GET</code> <code><b>/museums/:museumId/categories/:categoryId</b></code> <code>Get a single category</code></summary>
+ <summary><code>GET</code> <code><b>/museums/:museumId/categories/:categoryId/items/itemId</b></code> <code>Get a single item</code></summary>
 
-### GET a category
+### GET an item
 
 #### Parameters
 
@@ -1073,6 +1073,7 @@ curl --location --request GET 'http://localhost:4000/api/v1/museums/7/categories
 |-----------|-----------|-------------------------|-----------------------------------------------------------------------|
 | museumId  |  required | number                  | The id of the museum |
 | categoryId |  required | number                  | The id of the category |
+| itemId |  required | number                  | The id of the item |
 
 #### Responses
 <table>
@@ -1086,18 +1087,25 @@ curl --location --request GET 'http://localhost:4000/api/v1/museums/7/categories
 
 ```json
 {
-    "category": {
-        "id": 30,
-        "createdAt": "2023-10-15T19:15:15.003Z",
-        "name": "Paintings",
-        "description": "Until recently, the prevailing view assumed lorem ipsum was born as a nonsense text.",
-        "museumId": 7,
+    "item": {
+        "id": 35,
+        "title": "painting1",
+        "description": "This is an incredible painting",
         "imageUrl": null,
-        "museum": {
-            "name": "Rijksmuseum"
+        "categoryId": 30,
+        "Category": {
+            "id": 30,
+            "createdAt": "2023-10-15T19:15:15.003Z",
+            "name": "Paintings",
+            "description": "Until recently, the prevailing view assumed lorem ipsum was born as a nonsense text.",
+            "museumId": 7,
+            "imageUrl": null,
+            "museum": {
+                "name": "Rijksmuseum",
+                "id": 7
+            }
         }
-    },
-    "canEdit": false
+    }
 }
 ```
 
@@ -1111,7 +1119,7 @@ curl --location --request GET 'http://localhost:4000/api/v1/museums/7/categories
 ```json
 {
     "errors": [
-        "Category not found!"
+        "Item not found!"
     ]
 }
 ```
@@ -1128,7 +1136,7 @@ curl --location --request GET 'http://localhost:4000/api/v1/museums/7/categories
 {
     "errors": [
         {
-            "field": "categoryId",
+            "field": "itemId",
             "message": "Expected number, received nan"
         }
     ]
@@ -1142,17 +1150,17 @@ curl --location --request GET 'http://localhost:4000/api/v1/museums/7/categories
 #### Example cURL
 
 ```sh
-curl --location --request GET 'http://localhost:4000/api/v1/museums/7/categories/30'
+curl --location 'http://localhost:4000/api/v1/museums/7/categories/30/items/35'
 ```
 
 </details>
 
 <details>
- <summary><code>POST</code> <code><b>/museums/:museumId/categories</b></code> <code>Create a new category(ADMIN)</code></summary>
+ <summary><code>POST</code> <code><b>/museums/:museumId/categories/:categoryId/items</b></code> <code>Create a new item</code></summary>
 <br />
-<b>USER MUST BE AN ADMIN</b>
 
-### POST create a new category
+### POST create a new item in a category
+New items can only be created by users who have <b>Curator</b> role and has access to the category assigned by the <b>Admin</b>. Or can be created by the <b>Admin</b>
 
 #### Headers
 
@@ -1165,13 +1173,14 @@ curl --location --request GET 'http://localhost:4000/api/v1/museums/7/categories
 | name      |  type     | data type               | description                                                           |
 |-----------|-----------|-------------------------|-----------------------------------------------------------------------|
 | museumId  |  required | number                  | The id of the museum |
+| categoryId |  required | number                  | The id of the category |
 
 #### JSON body parameters
 
 | name      |  type     | data type               | description                                                           |
 |-----------|-----------|-------------------------|-----------------------------------------------------------------------|
-| name        |  required | string   | Title of the museum |
-| description |  required | string   | Description of the museum |
+| title |  required | string   | Title of the item |
+| description |  required | string   | Description of the item |
 
 #### Responses
 <table>
@@ -1185,13 +1194,12 @@ curl --location --request GET 'http://localhost:4000/api/v1/museums/7/categories
 
 ```json
 {
-    "category": {
-        "id": 31,
-        "createdAt": "2023-10-15T19:27:02.734Z",
-        "name": "Description about the sculptures category",
-        "description": "Sculptures",
-        "museumId": 1,
-        "imageUrl": null
+    "item": {
+        "id": 38,
+        "title": "Alexander Calder",
+        "description": "This is my description3",
+        "imageUrl": null,
+        "categoryId": 30
     }
 }
 ```
@@ -1223,8 +1231,8 @@ curl --location --request GET 'http://localhost:4000/api/v1/museums/7/categories
 {
     "errors": [
         {
-            "field": "name",
-            "message": "Expected string, received null"
+            "field": "title",
+            "message": "Required"
         }
     ]
 }
@@ -1237,25 +1245,23 @@ curl --location --request GET 'http://localhost:4000/api/v1/museums/7/categories
 #### Example cURL
 
 ```sh
-curl --location --request POST 'http://localhost:4000/api/v1/museums/1/categories' \
---header 'Authorization: Bearer eyJhbGciOiJIUzI...t9CJfajntlpL3WRzd4' \
+curl --location 'http://localhost:4000/api/v1/museums/7/categories/30/items' \
 --header 'Content-Type: application/json' \
---data-raw '{
-    "description": "Sculptures",
-    "name": "Description about the sculptures category"
+--header 'Authorization: Bearer eyJhbGciOi...NiZ2CmDRN5QO4' \
+--data '{
+    "title": "Alexander Calder",
+    "description": "This is my description3"
 }'
 ```
 
 </details>
 
 <details>
- <summary><code>PUT</code> <code><b>/museums/:museumId/categories/:categoryId</b></code> <code>Update category data (ADMIN)</code></summary>
+ <summary><code>PUT</code> <code><b>/museums/:museumId/categories/:categoryId/items/:itemId</b></code> <code>Update item data</code></summary>
 <br />
-<b>USER MUST BE AN ADMIN</b>
 
-### PUT create a new museum
-
-Updates museum values in database and returns an object with the updated values.
+### PUT update item data
+Items can only be updated by users who have <b>Curator</b> role and has access to the category assigned by the <b>Admin</b>. Or can be updated by the <b>Admin</b>
 
 #### Headers
 
@@ -1269,13 +1275,15 @@ Updates museum values in database and returns an object with the updated values.
 |-----------|-----------|-------------------------|-----------------------------------------------------------------------|
 | museumId  |  required | number                  | The id of the museum |
 | categoryId |  required | number                  | The id of the category |
+| itemId |  required | number                  | The id of the item |
 
 #### JSON body parameters
 
 | name      |  type     | data type               | description                                                           |
 |-----------|-----------|-------------------------|-----------------------------------------------------------------------|
-| name        |  required | string   | Title of the museum |
-| description |  required | string   | Description of the museum |
+| title |  required | string   | Title of the item |
+| description |  required | string   | Description of the item |
+| newCategoryId | optional | number | Change item category. The category must exist and curator must have editing access to the category where the item will be moved. |
 
 #### Responses
 <table>
@@ -1289,13 +1297,12 @@ Updates museum values in database and returns an object with the updated values.
 
 ```json
 {
-    "category": {
-        "id": 32,
-        "createdAt": "2023-10-15T19:31:08.794Z",
-        "name": "Sculptures2",
-        "description": "Sculptures from 91th century.",
-        "museumId": 2,
-        "imageUrl": null
+    "item": {
+        "id": 35,
+        "title": "new Title",
+        "description": "new Description!",
+        "imageUrl": null,
+        "categoryId": 31
     }
 }
 ```
@@ -1326,7 +1333,7 @@ Updates museum values in database and returns an object with the updated values.
 ```json
 {
     "errors": [
-        "Category not found!"
+        "New category doesn't exists"
     ]
 }
 ```
@@ -1343,7 +1350,7 @@ Updates museum values in database and returns an object with the updated values.
 {
     "errors": [
         {
-            "field": "name",
+            "field": "title",
             "message": "Expected string, received null"
         }
     ]
@@ -1357,26 +1364,24 @@ Updates museum values in database and returns an object with the updated values.
 #### Example cURL
 
 ```sh
-curl --location --request PUT 'http://localhost:4000/api/v1/museums/1/categories/32' \
---header 'Authorization: Bearer eyJhbGciOi...ntlpL3WRzd4' \
+curl --location --request PUT 'http://localhost:4000/api/v1/museums/7/categories/30/items/35' \
 --header 'Content-Type: application/json' \
---data-raw '{
-    "description": "Sculptures from 91th century.",
-    "name": "Sculptures2",
-    "museumId": 2
+--header 'Authorization: Bearer eyJhbGciOi...ZMuZ7ENiZ2CmDRN5QO4' \
+--data '{
+    "title": "new Title",
+    "description": "new Description!",
+    "newCategoryId": 31
 }'
 ```
 
 </details>
 
 <details>
- <summary><code>DELETE</code> <code><b>/museums/:museumId/categories/:categoryId</b></code> <code>Delete a category(ADMIN)</code></summary>
+ <summary><code>DELETE</code> <code><b>/museums/:museumId/categories/:categoryId/items/:itemId</b></code> <code>Delete an item</code></summary>
 <br />
-<b>USER MUST BE AN ADMIN</b>
 
-### DELETE a museum
-
-Deletes a museum and all categories and items within those categories.
+### DELETE an item
+Items can only be deleted by users who have <b>Curator</b> role and has access to the category assigned by the <b>Admin</b>. Or can be deleted by the <b>Admin</b>
 
 #### Headers
 
@@ -1390,6 +1395,7 @@ Deletes a museum and all categories and items within those categories.
 |-----------|-----------|-------------------------|-----------------------------------------------------------------------|
 | museumId  |  required | number                  | The id of the museum |
 | categoryId |  required | number                  | The id of the category |
+| itemId |  required | number                  | The id of the item |
 
 #### Responses
 <table>
@@ -1428,7 +1434,7 @@ Deletes a museum and all categories and items within those categories.
 ```json
 {
     "errors": [
-        "Category not found!"
+        "Item not found!"
     ]
 }
 ```
@@ -1445,7 +1451,7 @@ Deletes a museum and all categories and items within those categories.
 {
     "errors": [
         {
-            "field": "categoryId",
+            "field": "itemId",
             "message": "Expected number, received nan"
         }
     ]
@@ -1459,339 +1465,320 @@ Deletes a museum and all categories and items within those categories.
 #### Example cURL
 
 ```sh
-curl --location --request DELETE 'http://localhost:4000/api/v1/museums/2/categories/32' \
---header 'Authorization: Bearer eyJhbGciOiJ...jntlpL3WRzd4'
+curl --location --request DELETE 'http://localhost:4000/api/v1/museums/7/categories/30/items/36' \
+--header 'Authorization: Bearer eyJhbGciOi...ZMuZ7ENiZ2CmDRN5QO4'
 ```
 
 </details>
 
 ------------------------------------------------------------------------------------------
 
-#### Listing existing stubs & proxy configs as YAML string
-
+## Auth
 <details>
- <summary><code>GET</code> <code><b>/</b></code> <code>(gets all in-memory stub & proxy configs)</code></summary>
+ <summary><code>POST</code> <code><b>/auth/register</b></code> <code>Register a new user</code></summary>
 
-##### Parameters
+### POST register a new user
+Registers a new user.
 
-> None
+#### JSON body parameters
 
-##### Responses
+| name      |  type     | data type               | description                                                           |
+|-----------|-----------|-------------------------|-----------------------------------------------------------------------|
+| name | required | string | User name |
+| surname | required | string | User surname |
+| email |  required | string   | User email |
+| password |  required | string   | User password |
 
-> | http code     | content-type                      | response                                                            |
-> |---------------|-----------------------------------|---------------------------------------------------------------------|
-> | `200`         | `text/plain;charset=UTF-8`        | YAML string                                                         |
+#### Responses
+<table>
+   <tr>
+      <td>HTTP Code</td> <td>Content-Type</td><td>Response</td>
+   </tr>
+   <tr>
+      <td>201</td>
+<td>application/json</td>
+      <td>
+</td>
+</tr>
 
-##### Example cURL
+<tr>
+<td>409</td>
+<td>application/json</td>
+<td>
 
-> ```javascript
->  curl --location 'http://localhost:4000/api/v1/museums' \
+```json
+{
+    "errors": [
+        "user with that email already exists!"
+    ]
+}
+```
+
+</td>
+</tr>
+<tr>
+<td>422</td>
+<td>application/json</td>
+<td>
+
+```json
+{
+    "errors": [
+        {
+            "field": "email",
+            "message": "Expected string, received null"
+        }
+    ]
+}
+```
+
+</td>
+</tr>
+</table>
+
+#### Example cURL
+
+```sh
+curl --location 'http://localhost:4000/api/auth/register' \
 --header 'Content-Type: application/json' \
---header 'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwicm9sZSI6IkFETUlOIiwiaWF0IjoxNjk1ODE5MjAyLCJpc3MiOiJzZXJ2ZXIiLCJhdWQiOiJ1c2VyIiwiZXhwIjoxNjk1ODI2NDAyNzUxfQ.OfXFX_XvHEBsKrXY3VW3OixmV4vIZgS_kLNu6CSaujo' \
---data '{
-    
-    "description": "Museum description very large building lots and lots of items and categories"
+--data-raw '{
+    "name": "Sterling",
+    "surname": "Falcon",
+    "email": "Sterling2@gmail.com",
+    "password": "Sterling1"
 }'
-> ```
+```
 
 </details>
 
 <details>
- <summary><code>GET</code> <code><b>/{stub_numeric_id}</b></code> <code>(gets stub by its resource-id-{stub_numeric_id} in the YAML config)</code></summary>
+ <summary><code>POST</code> <code><b>/auth/login</b></code> <code>Login with credentials</code></summary>
 
-##### Parameters
+### POST Login with credentials
+Tries to login user with passed credentials. Returns access and refresh tokens on success.
 
-> | name              |  type     | data type      | description                         |
-> |-------------------|-----------|----------------|-------------------------------------|
-> | `stub_numeric_id` |  required | int ($int64)   | The specific stub numeric id        |
+#### JSON body parameters
 
-##### Responses
+| name      |  type     | data type               | description                                                           |
+|-----------|-----------|-------------------------|-----------------------------------------------------------------------|
+| email |  required | string   | User email |
+| password |  required | string   | User password |
 
-> | http code     | content-type                      | response                                                            |
-> |---------------|-----------------------------------|---------------------------------------------------------------------|
-> | `200`         | `text/plain;charset=UTF-8`        | YAML string                                                         |
-> | `400`         | `application/json`                | `{"code":"400","message":"Bad Request"}`                            |
+#### Responses
+<table>
+   <tr>
+      <td>HTTP Code</td> <td>Content-Type</td><td>Response</td>
+   </tr>
+   <tr>
+      <td>200</td>
+<td>application/json</td>
+      <td>
 
-##### Example cURL
+```json
+{
+    "accessToken": "eyJhbGciOiJIU...uyqhlN-8XY9d_-Y",
+    "expiresIn": 7197000,
+    "name": "Sterling",
+    "surname": "Falcon",
+    "email": "Sterling2@gmail.com",
+    "role": "GUEST"
+}
+```
 
-> ```javascript
->  curl -X GET -H "Content-Type: application/json" http://localhost:8889/0
-> ```
+And refreshToken cookie is in a header
+</td>
+</tr>
+<tr>
+<td>401</td>
+<td>application/json</td>
+<td>
 
-</details>
+```json
+{
+    "errors": [
+        "email or password is incorrect!"
+    ]
+}
+```
 
-<details>
-  <summary><code>GET</code> <code><b>/{uuid}</b></code> <code>(gets stub by its defined uuid property)</code></summary>
+</td>
+</tr>
 
-##### Parameters
+<tr>
+<td>422</td>
+<td>application/json</td>
+<td>
 
-> | name   |  type      | data type      | description                                          |
-> |--------|------------|----------------|------------------------------------------------------|
-> | `uuid` |  required  | string         | The specific stub unique idendifier                  |
+```json
+{
+    "errors": [
+        {
+            "field": "email",
+            "message": "Expected string, received null"
+        }
+    ]
+}
+```
 
-##### Responses
+</td>
+</tr>
+</table>
 
-> | http code     | content-type                      | response                                                            |
-> |---------------|-----------------------------------|---------------------------------------------------------------------|
-> | `200`         | `text/plain;charset=UTF-8`        | YAML string                                                         |
-> | `400`         | `application/json`                | `{"code":"400","message":"Bad Request"}`                            |
+#### Example cURL
 
-##### Example cURL
-
-> ```javascript
->  curl -X GET -H "Content-Type: application/json" http://localhost:8889/some-unique-uuid-string
-> ```
-
-</details>
-
-
-<details>
-  <summary><code>GET</code> <code><b>/proxy-config/default</b></code> <code>(gets <b>default</b> proxy-config)</code></summary>
-
-##### Parameters
-
-> None
-
-##### Responses
-
-> | http code     | content-type                      | response                                                            |
-> |---------------|-----------------------------------|---------------------------------------------------------------------|
-> | `200`         | `text/plain;charset=UTF-8`        | YAML string                                                         |
-> | `400`         | `application/json`                | `{"code":"400","message":"Bad Request"}`                            |
-
-##### Example cURL
-
-> ```javascript
->  curl -X GET -H "Content-Type: application/json" http://localhost:8889/proxy-config/default
-> ```
-
-</details>
-
-
-<details>
-  <summary><code>GET</code> <code><b>/proxy-config/{uuid}</b></code> <code>(gets proxy config by its uuid property)</code></summary>
-
-##### Parameters
-
-> | name   |  type      | data type      | description                                                  |
-> |--------|------------|----------------|--------------------------------------------------------------|
-> | `uuid` |  required  | string         | The specific proxy config unique idendifier                  |
-
-##### Responses
-
-> | http code     | content-type                      | response                                                            |
-> |---------------|-----------------------------------|---------------------------------------------------------------------|
-> | `200`         | `text/plain;charset=UTF-8`        | YAML string                                                         |
-> | `400`         | `application/json`                | `{"code":"400","message":"Bad Request"}`                            |
-
-##### Example cURL
-
-> ```javascript
->  curl -X GET -H "Content-Type: application/json" http://localhost:8889/proxy-config/some-unique-uuid-string
-> ```
-
-</details>
-
-------------------------------------------------------------------------------------------
-
-
-#### Updating existing stubs & proxy configs
-
-<details>
-  <summary><code>PUT</code> <code><b>/{stub_numeric_id}</b></code> <code>(updates stub by its resource-id-{stub_numeric_id} in the config)</code></summary>
-
-##### Parameters
-
-> | name              |  type     | data type      | description                         |
-> |-------------------|-----------|----------------|-------------------------------------|
-> | `stub_numeric_id` |  required | int ($int64)   | The specific stub numeric id        |
-
-##### Responses
-
-> | http code     | content-type                      | response                                                            |
-> |---------------|-----------------------------------|---------------------------------------------------------------------|
-> | `201`         | `text/plain;charset=UTF-8`        | `Stub request index#<stub_numeric_id> updated successfully"`        |
-> | `400`         | `application/json`                | `{"code":"400","message":"Bad Request"}`                            |
-> | `405`         | `text/html;charset=utf-8`         | None                                                                |
-
-##### Example cURL
-
-> ```javascript
->  curl -X PUT -H "Content-Type: application/json" --data @put.json http://localhost:8889/0
-> ```
+```sh
+curl --location 'http://localhost:4000/api/auth/login' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "email": "Sterling2@gmail.com",
+    "password": "Sterling1"
+}'
+```
 
 </details>
 
 <details>
-  <summary><code>PUT</code> <code><b>/{uuid}</b></code> <code>(updates stub by its defined uuid property)</code></summary>
+ <summary><code>POST</code> <code><b>/auth/refresh</b></code> <code>Refresh access token</code></summary>
+<br />
 
-##### Parameters
+### POST refresh access token
+Refreshes access token, invalidates refresh token and return a new refresh token in a header.
 
-> | name   |  type      | data type      | description                                          |
-> |--------|------------|----------------|------------------------------------------------------|
-> | `uuid` |  required  | string         | The specific stub unique idendifier                  |
+#### Cookies
 
-##### Responses
+| name      | type      | data type               | description                                                           |
+|-----------|-----------|-------------------------|-----------------------------------------------------------------------|
+| refreshToken | required | string | Cookie of login refresh token |
 
-> | http code     | content-type                      | response                                                            |
-> |---------------|-----------------------------------|---------------------------------------------------------------------|
-> | `201`         | `text/plain;charset=UTF-8`        | `Stub request uuid#<uuid> updated successfully`                     |
-> | `400`         | `application/json`                | `{"code":"400","message":"Bad Request"}`                            |
-> | `405`         | `text/html;charset=utf-8`         | None                                                                |
+#### Responses
+<table>
+   <tr>
+      <td>HTTP Code</td> <td>Content-Type</td><td>Response</td>
+   </tr>
+   <tr>
+      <td>201</td>
+<td>application/json</td>
+      <td>
 
-##### Example cURL
+```json
+{
+    "accessToken": "eyJhbGciOiJIUzI...eL9B5zpOE",
+    "expiresIn": 7197000
+}
+```
 
-> ```javascript
->  curl -X PUT -H "Content-Type: application/json" --data @put.json http://localhost:8889/some-unique-uuid-string
-> ```
+And a cookie in a header
+</td>
+</tr>
+<tr>
+<td>403</td>
+<td>application/json</td>
+<td>
 
-</details>
+```json
+{
+    "errors": [
+        "Invalid or expired refresh token"
+    ]
+}
+```
 
-<details>
-  <summary><code>PUT</code> <code><b>/proxy-config/default</b></code> <code>(updates <b>default</b> proxy-config)</code></summary>
+</td>
+</tr>
 
-##### Parameters
+<tr>
+<td>422</td>
+<td>application/json</td>
+<td>
 
-> None
+```json
+{
+    "errors": [
+        "Missing a refresh token!"
+    ]
+}
+```
 
-##### Responses
+</td>
+</tr>
+</table>
 
-> | http code     | content-type                      | response                                                            |
-> |---------------|-----------------------------------|---------------------------------------------------------------------|
-> | `201`         | `text/plain;charset=UTF-8`        | `Proxy config uuid#default updated successfully`                    |
-> | `400`         | `application/json`                | `{"code":"400","message":"Bad Request"}`                            |
-> | `405`         | `text/html;charset=utf-8`         | None                                                                |
+#### Example cURL
 
-##### Example cURL
-
-> ```javascript
->  curl -X PUT -H "Content-Type: application/json" --data @put.json http://localhost:8889/proxy-config/default
-> ```
-
-</details>
-
-<details>
-  <summary><code>PUT</code> <code><b>/proxy-config/{uuid}</b></code> <code>(updates proxy-config by its uuid property)</code></summary>
-
-##### Parameters
-
-> | name   |  type      | data type      | description                                                  |
-> |--------|------------|----------------|--------------------------------------------------------------|
-> | `uuid` |  required  | string         | The specific proxy config unique idendifier                  |
-
-##### Responses
-
-> | http code     | content-type                      | response                                                            |
-> |---------------|-----------------------------------|---------------------------------------------------------------------|
-> | `201`         | `text/plain;charset=UTF-8`        | `Proxy config uuid#<uuid> updated successfully`                     |
-> | `400`         | `application/json`                | `{"code":"400","message":"Bad Request"}`                            |
-> | `405`         | `text/html;charset=utf-8`         | None                                                                |
-
-##### Example cURL
-
-> ```javascript
->  curl -X PUT -H "Content-Type: application/json" --data @put.json http://localhost:8889/proxy-config/some-unique-uuid-string
-> ```
-
-</details>
-
-------------------------------------------------------------------------------------------
-
-#### Deleting existing stubs & proxy configs
-
-<details>
-  <summary><code>DELETE</code> <code><b>/</b></code> <code>(deletes all in-memory stub & proxy configs)</code></summary>
-
-##### Parameters
-
-> None
-
-##### Responses
-
-> | http code     | content-type                      | response                                                            |
-> |---------------|-----------------------------------|---------------------------------------------------------------------|
-> | `200`         | `text/plain;charset=UTF-8`        | `All in-memory YAML config was deleted successfully`                |
-
-##### Example cURL
-
-> ```javascript
->  curl -X DELETE -H "Content-Type: application/json" http://localhost:8889/
-> ```
+```sh
+curl --location --request POST 'http://localhost:4000/api/auth/refresh' \
+--header 'Cookie: refreshToken=eyJhbGciOiJI...YTajKLtWrbz0'
+```
 
 </details>
 
 <details>
-  <summary><code>DELETE</code> <code><b>/{stub_numeric_id}</b></code> <code>(deletes stub by its resource-id-{stub_numeric_id} in the config)</code></summary>
+ <summary><code>POST</code> <code><b>/auth/logout</b></code> <code>Logout the user</code></summary>
+<br />
 
-##### Parameters
+### PUT logout the user
+Invalidates all user refresh tokens.
+#### Headers
 
-> | name              |  type     | data type      | description                         |
-> |-------------------|-----------|----------------|-------------------------------------|
-> | `stub_numeric_id` |  required | int ($int64)   | The specific stub numeric id        |
+| name      | type      | data type               | description                                                           |
+|-----------|-----------|-------------------------|-----------------------------------------------------------------------|
+| Authorization | required | string | Token must be a <b>bearer</b> token |
 
-##### Responses
+#### Responses
+<table>
+   <tr>
+      <td>HTTP Code</td> <td>Content-Type</td><td>Response</td>
+   </tr>
+   <tr>
+      <td>200</td>
+<td>text/plain</td>
+      <td>
 
-> | http code     | content-type                      | response                                                            |
-> |---------------|-----------------------------------|---------------------------------------------------------------------|
-> | `200`         | `text/plain;charset=UTF-8`        | `Stub request index#<stub_numeric_id> deleted successfully`         |
-> | `400`         | `application/json`                | `{"code":"400","message":"Bad Request"}`                            |
+```
+OK
+```
 
-##### Example cURL
+</td>
+</tr>
+<tr>
+<td>400</td>
+<td>application/json</td>
+<td>
 
-> ```javascript
->  curl -X DELETE -H "Content-Type: application/json" http://localhost:8889/0
-> ```
+```json
+{
+    "errors": [
+        "signature verification failed"
+    ]
+}
+```
 
-</details>
+</td>
+</tr>
 
+<tr>
+<td>422</td>
+<td>application/json</td>
+<td>
 
-<details>
-  <summary><code>DELETE</code> <code><b>/{uuid}</b></code> <code>(updates stub by its defined uuid property)</code></summary>
+```json
+{
+    "errors": [
+        "Missing accessToken in headers!"
+    ]
+}
+```
 
-##### Parameters
+</td>
+</tr>
+</table>
 
-> | name   |  type      | data type      | description                                          |
-> |--------|------------|----------------|------------------------------------------------------|
-> | `uuid` |  required  | string         | The specific stub unique idendifier                  |
+#### Example cURL
 
-
-##### Responses
-
-> | http code     | content-type                      | response                                                            |
-> |---------------|-----------------------------------|---------------------------------------------------------------------|
-> | `200`         | `text/plain;charset=UTF-8`        | `Stub request uuid#<uuid> deleted successfully`                     |
-> | `400`         | `application/json`                | `{"code":"400","message":"Bad Request"}`                            |
-
-##### Example cURL
-
-> ```javascript
->  curl -X DELETE -H "Content-Type: application/json" http://localhost:8889/some-unique-uuid-string
-> ```
-
-</details>
-
-
-<details>
-  <summary><code>DELETE</code> <code><b>/proxy-config/{uuid}</b></code> <code>(deletes proxy-config by its uuid property)</code></summary>
-
-##### Parameters
-
-> | name   |  type      | data type      | description                                                  |
-> |--------|------------|----------------|--------------------------------------------------------------|
-> | `uuid` |  required  | string         | The specific proxy config unique idendifier                  |
-
-##### Responses
-
-> | http code     | content-type                      | response                                                            |
-> |---------------|-----------------------------------|---------------------------------------------------------------------|
-> | `200`         | `text/plain;charset=UTF-8`        | `Proxy config uuid#<uuid> deleted successfully`                     |
-> | `400`         | `application/json`                | `{"code":"400","message":"Bad Request"}`                            |
-
-##### Example cURL
-
-> ```javascript
->  curl -X DELETE -H "Content-Type: application/json" http://localhost:8889/proxy-config/some-unique-uuid-string
-> ```
+```sh
+curl --location --request POST 'http://localhost:4000/api/auth/logout' \
+--header 'Authorization: Bearer eyJhbGciOiJI...eMBsoDMk5ng1Lq8bfyKsNU'
+```
 
 </details>
 
