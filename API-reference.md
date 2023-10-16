@@ -766,7 +766,7 @@ curl --location --request POST 'http://localhost:4000/api/v1/museums/1/categorie
 <br />
 <b>USER MUST BE AN ADMIN</b>
 
-### PUT create a new museum
+### PUT update category data
 
 Updates museum values in database and returns an object with the updated values.
 
@@ -789,6 +789,7 @@ Updates museum values in database and returns an object with the updated values.
 |-----------|-----------|-------------------------|-----------------------------------------------------------------------|
 | name        |  required | string   | Title of the category |
 | description |  required | string   | Description of the category |
+| museumId | optional | number | The id of a museum you want to move this category to |
 
 #### Responses
 <table>
@@ -887,9 +888,9 @@ curl --location --request PUT 'http://localhost:4000/api/v1/museums/1/categories
 <br />
 <b>USER MUST BE AN ADMIN</b>
 
-### DELETE a museum
+### DELETE a category
 
-Deletes a museum and all categories and items within those categories.
+Deletes the category and all the items in it.
 
 #### Headers
 
