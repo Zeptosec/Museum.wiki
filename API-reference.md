@@ -1741,14 +1741,14 @@ OK
 </td>
 </tr>
 <tr>
-<td>400</td>
+<td>403</td>
 <td>application/json</td>
 <td>
 
 ```json
 {
     "errors": [
-        "signature verification failed"
+        "Invalid or expired refresh token"
     ]
 }
 ```
